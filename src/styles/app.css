@@ -206,7 +206,10 @@
   .chat { position: relative; top: 0; height: auto; }
   /* Over the attendance column, never over the message being written. */
   .toasts { right: auto; left: max(24px, calc((100% - 1200px) / 2 + 24px)); width: calc((min(100%, 1200px) - 64px) * 7 / 12); }
-  .month { min-height: 0; overflow-y: auto; }
+  /* A short window can still be scrolled with the wheel, without bars. The lit edge stays inside,
+     or its extra pixel would make the card scroll both ways. */
+  .month { min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+  .month::before { inset: 0; }
 }
 @media (min-width: 1100px) and (max-height: 760px) {
   .days { grid-auto-rows: 38px; }
