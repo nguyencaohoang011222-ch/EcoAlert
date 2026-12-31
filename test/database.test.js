@@ -11,8 +11,11 @@ const ID = {
   marie: '00000000-0000-0000-0000-000000000002',
   david: '00000000-0000-0000-0000-000000000003',
   stranger: '00000000-0000-0000-0000-000000000004',
+  anna: '00000000-0000-0000-0000-000000000005', // a real teacher
+  paul: '00000000-0000-0000-0000-000000000006', // a real parent
+  ben: '00000000-0000-0000-0000-000000000007', // another real teacher
 };
-const TABLES = ['profiles', 'classes', 'students', 'attendance', 'messages'];
+const TABLES = ['profiles', 'classes', 'students', 'attendance', 'messages', 'invites'];
 let db;
 let lucas; // Marie's child
 let emma; // David's child
@@ -49,13 +52,16 @@ before(async () => {
     create publication supabase_realtime;
     insert into auth.users values
       ('${ID.teacher}', 'teacher@ecoalert.test'), ('${ID.marie}', 'marie@ecoalert.test'),
-      ('${ID.david}', 'david@ecoalert.test'), ('${ID.stranger}', 'stranger@ecoalert.test');
+      ('${ID.david}', 'david@ecoalert.test'), ('${ID.stranger}', 'stranger@ecoalert.test'),
+      ('${ID.anna}', 'anna@example.com'), ('${ID.paul}', 'paul@example.com'), ('${ID.ben}', 'ben@example.com');
   `);
   await db.exec(sql('schema.sql'));
+  await db.exec(sql('accounts.sql'));
 });
 
 // The seed also has to work as a reset, so every test starts from it.
 beforeEach(async () => {
+  await db.exec('truncate public.invites, public.messages, public.attendance, public.students, public.classes, public.profiles');
   await db.exec(sql('seed.sql'));
   const find = async (name) => (await db.query('select id from public.students where name = $1', [name])).rows[0].id;
   lucas = await find('Lucas Laurent');
@@ -103,7 +109,7 @@ test('a parent sees only their own children', async () => {
 test('a parent cannot act for someone else', async () => {
   await assert.rejects(mark('marie', lucas, 'present'), /Only the class teacher/);
   await assert.rejects(
-    as('marie', 'select public.mark_rest_present(1, $1)', [today]), /Only the class teacher/);
+    as('marie', 'select public.mark_rest_present((select min(id) from public.classes), $1)', [today]), /Only the class teacher/);
   await assert.rejects(as('marie', 'select public.send_message($1, $2)', [emma, 'hello']), /cannot write/);
   await assert.rejects(as('marie', 'select public.mark_read($1)', [emma]), /cannot open/);
 });
@@ -154,4 +160,106 @@ test('bad input is refused', async () => {
   await assert.rejects(mark('teacher', lucas, 'absent', '2999-01-01'), /future date/);
   await assert.rejects(as('marie', 'select public.send_message($1, $2)', [lucas, ' \n ']), /1 to 500/);
   await assert.rejects(as('marie', 'select public.send_message($1, $2)', [lucas, 'x'.repeat(501)]), /1 to 500/);
+});
+
+// ---------------------------------------------------------------- Real accounts
+
+/** Signs a teacher up with one class and returns its id. */
+async function newClass(who, name = 'Grade 1') {
+  await as(who, 'select public.register_teacher($1)', [`Teacher ${who}`]);
+  return (await as(who, 'select public.create_class($1) as id', [name]))[0].id;
+}
+const addStudent = (who, classId, name, email = 'Paul@Example.com ') =>
+  as(who, 'select public.add_student($1, $2, $3, $4) as id', [classId, name, 'Paul Roy', email]).then((rows) => rows[0].id);
+const invites = (who) => as(who, 'select * from public.invites');
+const accept = (who, code) => as(who, 'select public.accept_invite($1)', [code]);
+const studentsOf = async (who) => (await as(who, 'select name from public.students order by name')).map((s) => s.name);
+
+test('a parent joins with the invitation code and hears about an absence', async () => {
+  const student = await addStudent('anna', await newClass('anna'), 'Zoe Roy');
+  const [invite] = await invites('anna');
+  assert.equal(invite.email, 'paul@example.com');
+  await accept('paul', ` ${invite.code.toLowerCase()} `);
+  assert.deepEqual(await studentsOf('paul'), ['Zoe Roy']);
+  assert.equal((await invites('anna')).length, 0);
+  assert.equal(await mark('anna', student, 'absent'), true);
+  assert.equal((await as('paul', 'select 1 from public.messages')).length, 1);
+  await as('paul', 'select public.send_message($1, $2)', [student, 'She is ill.']);
+});
+
+test('neither the code nor the address is enough alone, and a code works once', async () => {
+  await addStudent('anna', await newClass('anna'), 'Zoe Roy');
+  const [{ code }] = await invites('anna');
+  await assert.rejects(accept('stranger', code), /does not belong/);
+  await assert.rejects(accept('paul', 'AAAAAAAAAAAA'), /does not belong/);
+  await assert.rejects(accept('paul', null), /does not belong/);
+  await accept('paul', code);
+  await assert.rejects(accept('paul', code), /already used/);
+  await assert.rejects(accept('anon', code), /permission denied/);
+});
+
+test('siblings share one invitation, and a second teacher needs a new one', async () => {
+  const classId = await newClass('anna');
+  await addStudent('anna', classId, 'Zoe Roy');
+  await addStudent('anna', classId, 'Max Roy');
+  assert.equal((await invites('anna')).length, 1);
+  await accept('paul', (await invites('anna'))[0].code);
+  await addStudent('anna', classId, 'Leo Roy');
+  assert.equal((await invites('anna')).length, 0);
+
+  await addStudent('ben', await newClass('ben'), 'Kim Roy'); // the same class name is fine
+  assert.deepEqual(await studentsOf('paul'), ['Leo Roy', 'Max Roy', 'Zoe Roy']);
+  await accept('paul', (await invites('ben'))[0].code);
+  assert.deepEqual(await studentsOf('paul'), ['Kim Roy', 'Leo Roy', 'Max Roy', 'Zoe Roy']);
+});
+
+test('teachers cannot touch or see each other\'s classes', async () => {
+  const classId = await newClass('anna');
+  const student = await addStudent('anna', classId, 'Zoe Roy');
+  await newClass('ben');
+  assert.deepEqual(await studentsOf('ben'), []);
+  assert.equal((await invites('ben')).length, 0);
+  await assert.rejects(addStudent('ben', classId, 'Eve'), /not your class/);
+  await assert.rejects(as('ben', 'select public.remove_student($1)', [student]), /not your student/);
+});
+
+test('an account has one role, and only real teachers manage classes', async () => {
+  const classId = await newClass('anna');
+  await addStudent('anna', classId, 'Zoe Roy');
+  await addStudent('anna', classId, 'Ann Self', 'anna@example.com');
+  const codes = await invites('anna');
+  await assert.rejects(accept('anna', codes.find((i) => i.email === 'anna@example.com').code), /belongs to a teacher/);
+  await accept('paul', codes.find((i) => i.email === 'paul@example.com').code);
+  await assert.rejects(as('paul', 'select public.register_teacher($1)', ['Paul']), /belongs to a parent/);
+  await assert.rejects(as('paul', 'select public.create_class($1)', ['X']), /Only a teacher/);
+  await assert.rejects(as('teacher', 'select public.create_class($1)', ['X']), /demo account is shared/);
+  await assert.rejects(as('teacher', 'select public.remove_student($1)', [lucas]), /demo account is shared/);
+  await assert.rejects(as('anon', 'select public.register_teacher($1)', ['X']), /permission denied/);
+});
+
+test('bad class and student details are refused', async () => {
+  const classId = await newClass('anna');
+  await assert.rejects(as('anna', 'select public.create_class($1)', [' Grade  1 ']), /already have/);
+  await assert.rejects(as('anna', 'select public.create_class($1)', ['  ']), /1 to 80/);
+  await assert.rejects(addStudent('anna', classId, ''), /1 to 80/);
+  await assert.rejects(addStudent('anna', classId, 'Zoe', 'not an email'), /valid email/);
+});
+
+test('removing a student takes the unused invitation along, but not a sibling\'s', async () => {
+  const classId = await newClass('anna');
+  const zoe = await addStudent('anna', classId, 'Zoe Roy');
+  const max = await addStudent('anna', classId, 'Max Roy');
+  await as('anna', 'select public.remove_student($1)', [zoe]);
+  assert.equal((await invites('anna')).length, 1);
+  await as('anna', 'select public.remove_student($1)', [max]);
+  assert.equal((await db.query('select 1 from public.invites')).rows.length, 0);
+  assert.equal((await db.query("select 1 from public.profiles where full_name = 'Paul Roy'")).rows.length, 0);
+});
+
+test('resetting the demo keeps real accounts', async () => {
+  await addStudent('anna', await newClass('anna'), 'Zoe Roy');
+  await db.exec(sql('seed.sql'));
+  assert.deepEqual(await studentsOf('anna'), ['Zoe Roy']);
+  assert.equal((await db.query('select 1 from public.students')).rows.length, 10);
+  assert.equal((await db.query('select 1 from public.profiles')).rows.length, 8);
 });

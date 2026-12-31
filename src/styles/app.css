@@ -49,6 +49,7 @@
 .day-pick:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .day-pick input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 
+.class-bar { display: flex; align-items: center; min-width: 0; }
 .summary { display: flex; align-items: center; gap: 16px; padding: 20px 8px; }
 .summary-text { flex: 1; min-width: 0; }
 .ring { position: relative; display: grid; place-items: center; flex: none; width: 64px; height: 64px; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -107,6 +108,25 @@
 .segments[data-value="late"] { --at: 1; }
 .segments[data-value="absent"] { --at: 2; }
 .segments:not([data-value=""]) .thumb { opacity: var(--shown, 0); scale: 1; }
+
+/* ---------------------------------------------------------------- Managing classes */
+
+.manage { width: min(640px, calc(100% - 32px)); max-height: min(720px, calc(100dvh - 32px)); margin: auto; padding: 20px; overflow-y: auto; color: var(--text); background: var(--surface-3); border: 1px solid var(--line-strong); border-radius: var(--radius-card); box-shadow: var(--shadow-float); }
+.manage::backdrop { background: rgb(0 0 0 / 0.5); }
+.manage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.manage-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.note { color: var(--tone); overflow-wrap: anywhere; }
+.note:not(:empty) { margin-bottom: 12px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+.fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 550; }
+.fields input { width: 100%; height: 44px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; font-weight: 450; }
+.fields .button { height: 44px; }
+.manage-list { margin-top: 20px; border-top: 1px solid var(--line); }
+.manage-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.manage-list .names { flex: 1 1 200px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions a { text-decoration: none; }
+.button.danger[data-armed], .button.danger[data-armed]:hover:not(:disabled) { border-color: transparent; background: var(--absent-fill); color: var(--on-status); }
 
 /* ---------------------------------------------------------------- Parent */
 
@@ -224,7 +244,7 @@
   .icon-button { width: 44px; height: 44px; }
   .button, .tab, .day-pick, .quick .button { height: 44px; }
   .segments button { height: 44px; }
-  .chat textarea, .login input { font-size: 16px; }
+  .chat textarea, .login input, .fields input { font-size: 16px; }
   .send { width: 44px; height: 44px; }
   /* One row that slides sideways, so the messages keep the room. */
   .quick { flex-wrap: nowrap; flex: none; overflow-x: auto; margin: 0 -16px; padding: 8px 16px; scrollbar-width: none; }
@@ -267,6 +287,7 @@
 .login label { display: grid; gap: 4px; font-size: 13px; font-weight: 550; }
 .login input { height: 44px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; font-weight: 450; }
 .login form .button { height: 44px; }
+.login .tabs { justify-content: center; margin-top: 8px; }
 @media (max-width: 480px) {
   .demo { grid-template-columns: 1fr; }
   .login h1 { font-size: 30px; line-height: 36px; }

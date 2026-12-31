@@ -1,13 +1,15 @@
 -- Demo data (all names are fictional). Run after schema.sql, once the demo accounts exist
 -- under Authentication > Users. Run it again at any time to reset the demo.
 --
--- WARNING: this deletes everything in the EcoAlert tables first.
+-- It first deletes everything that belongs to the demo accounts. Real accounts are left alone.
 
 do $$
 declare
   -- Decides which day is "today" and the clock times in the sample conversation.
   v_zone    constant text := 'Asia/Ho_Chi_Minh';
   v_today   constant date := (now() at time zone v_zone)::date;
+  v_demo    uuid[];
+  v_old     uuid[];
   v_teacher uuid;
   v_marie   uuid;
   v_david   uuid;
@@ -24,7 +26,18 @@ begin
     raise exception 'Create the three demo accounts first (see README.md, step 3)';
   end if;
 
-  truncate public.messages, public.attendance, public.students, public.classes, public.profiles restart identity;
+  select array_agg(p.id) into v_demo
+  from public.profiles p join auth.users u on u.id = p.user_id where u.email like '%@ecoalert.test';
+  -- Their classes' parents without an account go too.
+  select v_demo || array_agg(distinct p.id) into v_old
+  from public.students s
+  join public.classes c on c.id = s.class_id
+  join public.profiles p on p.id = s.parent_id
+  where c.teacher_id = any (v_demo) and p.user_id is null;
+  delete from public.students s using public.classes c
+    where c.id = s.class_id and (c.teacher_id = any (v_demo) or s.parent_id = any (v_demo));
+  delete from public.classes where teacher_id = any (v_demo);
+  delete from public.profiles where id = any (v_old);
 
   insert into public.profiles (user_id, full_name, role)
     select id, 'Claire Dubois', 'teacher' from auth.users where email = 'teacher@ecoalert.test' returning id into v_teacher;

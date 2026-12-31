@@ -11,6 +11,8 @@ const GLYPHS = {
   clock: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.5V12l3 2"/>',
   absent: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 9-6.7"/><path d="m16 16 4.5 4.5M20.5 16 16 20.5"/>',
   waiting: '<circle cx="12" cy="12" r="8.4" stroke-dasharray="3 3.6"/>',
+  plus: '<path d="M12 5.5v13M5.5 12h13"/>',
+  people: '<circle cx="9.5" cy="8" r="3.6"/><path d="M3 19.5a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.6 3.6 0 0 1 0 6.4M18.5 14.2a6.5 6.5 0 0 1 2.7 5.3"/>',
   close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
   send: '<path d="M12 19V5.5M6 11.5l6-6 6 6"/>',
   exit: '<path d="M10 4H7.5A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20H10"/><path d="M10 12h10M16.5 8.5 20 12l-3.5 3.5"/>',

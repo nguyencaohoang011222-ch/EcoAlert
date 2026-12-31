@@ -83,6 +83,7 @@ html[data-pointer-light] .card::before { opacity: 1; }
   border-radius: 99px;
 }
 .button:hover:not(:disabled) { color: var(--text); }
+.button.primary:hover:not(:disabled) { color: var(--on-accent); }
 .button.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); }
 
 .icon-button { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-control); color: var(--muted); }

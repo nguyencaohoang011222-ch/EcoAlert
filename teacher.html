@@ -16,7 +16,11 @@
     <section class="column" id="main-column" aria-label="Attendance">
       <div class="card roster-card">
         <div class="roster-head">
-          <div class="tabs" id="classes" role="group" aria-label="Class"></div>
+          <div class="class-bar">
+            <div class="tabs" id="classes" role="group" aria-label="Class"></div>
+            <button type="button" class="icon-button tactile" id="new-class" title="New class" aria-label="New class"></button>
+            <button type="button" class="icon-button tactile" id="people" title="Students and parents" aria-label="Students and parents" hidden></button>
+          </div>
           <div class="stepper" id="days"></div>
         </div>
         <div class="summary">
@@ -29,6 +33,7 @@
             <p class="tally" id="tally"></p>
           </div>
           <button type="button" class="button primary tactile" id="rest" hidden>Mark rest present</button>
+          <button type="button" class="button primary tactile" id="start" hidden></button>
         </div>
         <ul class="roster fade-ends" id="roster">
           <li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li>

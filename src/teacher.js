@@ -1,5 +1,6 @@
 import './styles/index.css';
 import * as api from './api.js';
+import { createManager } from './manage.js';
 import { createChat } from './ui/chat.js';
 import { addDays, relativeDay, today } from './ui/dates.js';
 import { $, fadeEnds, firstName, h, initials, setText, syncList } from './ui/dom.js';
@@ -29,6 +30,42 @@ const statusOf = (student) => pending.get(pendingKey(student))?.status ?? studen
 const chat = createChat({ viewer: 'teacher', onChange: () => refresh() });
 const roster = $('#roster');
 fadeEnds(roster);
+
+// ---------------------------------------------------------------- Classes and students
+
+function openClass(id) {
+  if (classId === id) return;
+  classId = id;
+  selectedId = null;
+  students = rosters.get(rosterKey()) ?? null;
+  chat.select(null);
+  render();
+  refresh();
+}
+
+const manager = createManager({
+  async onChange(newId) {
+    if (newId) {
+      classes = await api.getClasses();
+      openClass(newId);
+    }
+    rosters.clear();
+    await refresh();
+    // A removed student must not keep an open conversation.
+    if (selectedId && !students?.some((s) => s.id === selectedId)) {
+      selectedId = null;
+      chat.select(null);
+    }
+  },
+});
+const people = $('#people');
+people.append(icon('people'));
+people.onclick = () => manager.students(classes.find((c) => c.id === classId));
+const newClass = $('#new-class');
+newClass.append(icon('plus'));
+newClass.onclick = () => manager.newClass();
+const start = $('#start');
+start.onclick = () => (classId ? people : newClass).click();
 
 // ---------------------------------------------------------------- Day
 
@@ -143,15 +180,7 @@ function render() {
     create: (c) => h('button', {
       type: 'button',
       class: 'tab tactile',
-      onclick: () => {
-        if (classId === c.id) return;
-        classId = c.id;
-        selectedId = null;
-        students = rosters.get(rosterKey()) ?? null;
-        chat.select(null);
-        render();
-        refresh();
-      },
+      onclick: () => openClass(c.id),
     }, c.name),
     update: (node, c) => node.setAttribute('aria-pressed', c.id === classId),
   });
@@ -161,6 +190,7 @@ function render() {
   if (dayInput.value !== date()) dayInput.value = date();
   nextDay.disabled = !pickedDate;
 
+  $('#days').hidden = people.hidden = !classId;
   roster.toggleAttribute('data-stale', !students);
   roster.inert = !students;
   if (!students) return;
@@ -173,8 +203,10 @@ function render() {
   ring.toggleAttribute('data-done', done);
   setText($('span', ring), `${marked}/${total}`);
   const left = total - marked;
-  setText($('#headline'), done ? 'Attendance is complete' : marked ? `${left} ${left === 1 ? 'student' : 'students'} to go` : 'Take attendance');
+  setText($('#headline'), !total ? 'Add your first student' : done ? 'Attendance is complete' : marked ? `${left} ${left === 1 ? 'student' : 'students'} to go` : 'Take attendance');
   renderTally($('#tally'), students.map(statusOf));
+  start.hidden = total > 0;
+  setText(start, 'Add students');
   rest.hidden = done || total === 0;
   setText(rest, marked ? 'Mark rest present' : 'Mark all present');
 
@@ -186,8 +218,12 @@ async function load() {
     classes = await api.getClasses();
     classId = classes[0]?.id ?? null;
     if (!classId) {
+      $('#days').hidden = true;
       roster.replaceChildren();
-      setText($('#headline'), 'No class is linked to your account yet');
+      setText($('#ring span'), '0/0');
+      setText(start, 'New class');
+      start.hidden = false;
+      setText($('#headline'), 'Create your first class');
       return;
     }
     render();

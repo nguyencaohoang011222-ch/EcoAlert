@@ -35,11 +35,19 @@
     <p class="error" id="error" role="alert" hidden></p>
 
     <details>
-      <summary>Sign in with an account</summary>
+      <summary>Use your own account</summary>
+      <div class="tabs" id="modes" role="group" aria-label="What do you want to do?">
+        <button type="button" class="tab tactile" data-mode="signin">Sign in</button>
+        <button type="button" class="tab tactile" data-mode="teacher">New teacher</button>
+        <button type="button" class="tab tactile" data-mode="parent">Invited parent</button>
+      </div>
       <form id="sign-in">
+        <p class="muted" id="mode-hint"></p>
+        <label data-for="teacher">Your name <input name="fullname" autocomplete="name" maxlength="80" required></label>
+        <label data-for="parent">Invitation code <input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required></label>
         <label>Email <input name="email" type="email" autocomplete="username" required></label>
         <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-        <button type="submit" class="button primary tactile">Sign in</button>
+        <button type="submit" class="button primary tactile" id="submit">Sign in</button>
       </form>
     </details>
   </main>

@@ -37,9 +37,55 @@ export async function signIn(email, password) {
   const me = await getMe();
   if (!me) {
     await signOut();
-    throw new Error('This account is not linked to the school yet.');
+    throw new Error('This account is not set up yet. Choose "New teacher" or "Invited parent" to finish.');
   }
   return me;
+}
+
+/** Signs up, or signs in when the account exists, so a half-finished sign-up can simply be repeated. */
+async function openAccount(email, password) {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: location.origin + location.pathname },
+  });
+  if (data?.session) return;
+  if (error?.code === 'signup_disabled') throw new Error('New accounts are switched off for this school.');
+  if (error && error.code !== 'user_already_exists') unwrap({ error });
+
+  const again = await supabase.auth.signInWithPassword({ email, password });
+  if (!again.error) return;
+  if (again.error.code === 'email_not_confirmed') {
+    throw new Error('Open the confirmation link we sent to your email, then come back and press the button again.');
+  }
+  // Supabase does not say whether an address is taken while it asks for confirmation.
+  if (again.error.code === 'invalid_credentials') {
+    throw new Error('This email address already has an account with another password.');
+  }
+  unwrap(again);
+}
+
+async function join(email, password, register) {
+  await openAccount(email, password);
+  try {
+    unwrap(await register());
+    return await getMe();
+  } catch (problem) {
+    await signOut();
+    throw problem;
+  }
+}
+
+export const joinAsTeacher = (email, password, name) =>
+  join(email, password, () => supabase.rpc('register_teacher', { p_name: name }));
+
+export const joinAsParent = (email, password, code) =>
+  join(email, password, () => supabase.rpc('accept_invite', { p_code: code }));
+
+/** The demo accounts are shared by all visitors, so they cannot manage classes. */
+export async function isDemo() {
+  const { data } = await supabase.auth.getSession();
+  return Boolean(data.session?.user.email?.endsWith('@ecoalert.test'));
 }
 
 export async function signOut() {
@@ -77,6 +123,28 @@ export async function getRoster(classId, date) {
     status: s.attendance[0]?.status ?? null,
     unread: s.messages.length,
   }));
+}
+
+/** Students of a class with their parents, for managing the class. */
+export async function getStudents(classId) {
+  const students = unwrap(await supabase
+    .from('students')
+    .select('id, name, parent:profiles(id, full_name, user_id)')
+    .eq('class_id', classId)
+    .order('name'));
+  return students.map((s) => ({
+    id: s.id,
+    name: s.name,
+    parentId: s.parent.id,
+    parentName: s.parent.full_name,
+    parentJoined: Boolean(s.parent.user_id),
+  }));
+}
+
+/** Invitations nobody has used yet, as a Map of parent id to { email, code }. */
+export async function getInvites() {
+  const rows = unwrap(await supabase.from('invites').select('profile_id, email, code'));
+  return new Map(rows.map((r) => [r.profile_id, r]));
 }
 
 /** The signed-in parent's children, with their status that day. */
@@ -138,6 +206,21 @@ export async function sendMessage(studentId, body) {
 
 export async function markRead(studentId) {
   unwrap(await supabase.rpc('mark_read', { p_student: studentId }));
+}
+
+/** Resolves to the id of the new class. */
+export async function createClass(name) {
+  return unwrap(await supabase.rpc('create_class', { p_name: name }));
+}
+
+export async function addStudent(classId, name, parentName, parentEmail) {
+  unwrap(await supabase.rpc('add_student', {
+    p_class: classId, p_name: name, p_parent_name: parentName, p_parent_email: parentEmail,
+  }));
+}
+
+export async function removeStudent(studentId) {
+  unwrap(await supabase.rpc('remove_student', { p_student: studentId }));
 }
 
 // ---------------------------------------------------------------- Live updates
