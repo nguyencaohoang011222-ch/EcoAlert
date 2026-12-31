@@ -2,6 +2,8 @@
 
 **Every absence, answered.** Teachers take attendance, parents hear about it at once, and can reply.
 
+**[Live demo](https://nguyencaohoang011222-ch.github.io/EcoAlert/)**: open it in two windows, one as teacher and one as parent.
+
 Built for the **evensonarisnord** hackathon. Themes: **Communication** and **Databases**.
 
 ## The problem
