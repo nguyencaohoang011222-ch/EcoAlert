@@ -1,0 +1,165 @@
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100dvh;
+  background: radial-gradient(900px 500px at 50% -10%, var(--glow), transparent 60%) no-repeat, var(--bg);
+  color: var(--text);
+  font: 450 14px/20px "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1 { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+small { font-size: 12px; line-height: 16px; font-weight: 500; }
+strong { font-weight: 600; }
+ul, ol { padding: 0; list-style: none; }
+.muted { color: var(--muted); }
+
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; user-select: none; }
+button:disabled { cursor: default; opacity: 0.45; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: color-mix(in oklab, var(--accent) 32%, transparent); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+
+.icon { display: grid; place-items: center; flex: none; }
+.icon svg { display: block; }
+
+/* ---------------------------------------------------------------- Card */
+
+.card {
+  position: relative;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+/* The edge is lit around the mouse (ui/pointerLight.js). `mask` must stay before `mask-composite`: it resets it. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  background: radial-gradient(260px circle at var(--pointer-x, -999px) var(--pointer-y, -999px), var(--rim-1), var(--rim-2) 45%, transparent 72%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+html[data-pointer-light] .card::before { opacity: 1; }
+
+/* ---------------------------------------------------------------- Controls */
+
+/* Everything pressable lifts a little under the mouse and sinks when pressed. */
+.tactile, .tactile-row {
+  --lift: 1.015;
+  --sink: 0.96;
+  transition: translate 420ms var(--spring), scale 420ms var(--spring), color 200ms, background-color 200ms, border-color 200ms, opacity 200ms;
+}
+.tactile-row { --lift: 1; --sink: 0.99; }
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .tactile:hover:not(:disabled) { translate: 0 -1px; scale: var(--lift); }
+  }
+  .tactile:active:not(:disabled), .tactile-row:active:not(:disabled) { translate: 0 0.5px; scale: var(--sink); transition-duration: 60ms; }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+}
+.button:hover:not(:disabled) { color: var(--text); }
+.button.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+
+.icon-button { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-control); color: var(--muted); }
+.icon-button:hover:not(:disabled) { background: var(--wash); color: var(--text); }
+
+.theme-toggle > .icon { grid-area: 1 / 1; transition: rotate 500ms var(--spring), scale 500ms var(--spring), opacity 160ms ease-out; }
+.theme-toggle > .icon:last-child { opacity: 0; scale: 0.5; rotate: -180deg; }
+html[data-theme="light"] .theme-toggle > .icon:last-child { opacity: 1; scale: 1; rotate: 0deg; }
+html[data-theme="light"] .theme-toggle > .icon:first-child { opacity: 0; scale: 0.5; rotate: 180deg; }
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tab { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 99px; font-weight: 550; color: var(--muted); }
+.tab:hover { background: var(--wash); color: var(--text); }
+.tab[aria-pressed="true"] { background: color-mix(in oklab, var(--accent) 14%, transparent); color: var(--text); }
+
+.stepper { display: flex; align-items: center; }
+
+/* A list that goes on past its edge fades there. A mask, so it works on any background. */
+.fade-ends { overflow-y: auto; overscroll-behavior: contain; }
+.fade-ends[data-before], .fade-ends[data-after] {
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top, 0px) calc(100% - var(--fade-end, 0px)), transparent);
+}
+.fade-ends[data-before] { --fade-top: 16px; }
+.fade-ends[data-after] { --fade-end: 24px; }
+
+.skeleton { background: var(--wash); border-radius: var(--radius-control); animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: 0.5; } }
+
+/* ---------------------------------------------------------------- Toasts */
+
+.toasts {
+  position: fixed;
+  z-index: 50;
+  inset: auto 0 calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 10px 16px 10px 12px;
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-float);
+  overflow-wrap: anywhere;
+  animation: rise 320ms var(--ease-out);
+  transition: opacity 180ms, translate 180ms;
+}
+.toast .icon { color: var(--tone); }
+.toast[data-leaving] { opacity: 0; translate: 0 8px; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="School attendance that reaches parents instantly, and lets them answer.">
+  <title>EcoAlert</title>
+  <meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme-init.js"></script>
+  <script type="module" src="/src/login.js"></script>
+</head>
+<body class="login">
+  <div class="corner"></div>
+  <main>
+    <span class="mark" data-icon="logo" data-size="32"></span>
+    <h1>Every absence, answered.</h1>
+    <p class="lead">Teachers take attendance. Parents hear about it at once, and can reply.</p>
+
+    <div class="demo">
+      <button type="button" class="card tile tactile" data-demo="teacher">
+        <span data-icon="check"></span>
+        <strong>Try as teacher</strong>
+        <small>Take attendance for two classes</small>
+      </button>
+      <button type="button" class="card tile tactile" data-demo="parent">
+        <span data-icon="message"></span>
+        <strong>Try as parent</strong>
+        <small>Receive alerts and answer them</small>
+      </button>
+    </div>
+    <p class="hint muted">Open both in two windows to see them talk to each other.</p>
+
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <details>
+      <summary>Sign in with an account</summary>
+      <form id="sign-in">
+        <label>Email <input name="email" type="email" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="button primary tactile">Sign in</button>
+      </form>
+    </details>
+  </main>
+</body>
+</html>

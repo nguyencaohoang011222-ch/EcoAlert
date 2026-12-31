@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My children · EcoAlert</title>
+  <meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme-init.js"></script>
+  <script type="module" src="/src/parent.js"></script>
+</head>
+<body class="app parent">
+  <header></header>
+  <main>
+    <section class="column" id="main-column" aria-label="Attendance">
+      <div class="tabs" id="children" role="group" aria-label="Child"></div>
+      <div class="card today" id="today">
+        <span class="today-icon"></span>
+        <div class="today-text">
+          <h1>Loading</h1>
+          <p class="muted"></p>
+        </div>
+        <button type="button" class="button tactile" id="reply" hidden></button>
+      </div>
+      <div class="card month">
+        <div class="month-head">
+          <h2 id="month-name"></h2>
+          <div class="stepper" id="months"></div>
+        </div>
+        <div class="weekdays" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+        <ol class="days" id="days"></ol>
+        <p class="tally" id="tally"></p>
+      </div>
+    </section>
+    <section class="card chat" id="chat"></section>
+    <div id="backdrop"></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,78 @@
+/*
+ * Design tokens, adapted from the author's own project Muse.
+ * Surfaces go up one step per layer: bg (canvas), surface (card), surface-2 (inset, input), surface-3 (floating).
+ * One meaning per colour: green = present, amber = late, red = absent, accent = chosen or the main action.
+ * A solid fill and ink are different tokens, because the same colour rarely works as both.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #121216;
+  --surface-2: #1a1a20;
+  --surface-3: #222229;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --wash: rgb(255 255 255 / 0.05);
+  --text: #ededf0;
+  --muted: #a1a1aa;
+  --accent: #7c9cff;
+  --on-accent: #09090b;
+
+  --present: #34d399;
+  --present-fill: #34d399;
+  --late: #fbbf24;
+  --late-fill: #fbbf24;
+  --absent: #fb8585;
+  --absent-fill: #fb8585;
+  --on-status: #09090b;
+
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --shadow-card: var(--edge), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-float: var(--edge), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+  --glow: rgb(124 156 255 / 0.08);
+  --rim-1: rgb(255 255 255 / 0.42);
+  --rim-2: rgb(255 255 255 / 0.12);
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+
+  /* The 450 / 28 press spring, sampled over 420ms */
+  --spring: linear(0, 0.081, 0.262, 0.471, 0.665, 0.823, 0.936, 1.009, 1.048, 1.062, 1.061,
+    1.052, 1.039, 1.026, 1.015, 1.006, 1.001, 0.998, 0.996, 0.996, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --surface: #ffffff;
+  --surface-2: #f1f3f8;
+  --surface-3: #ffffff;
+  --line: rgb(15 23 42 / 0.09);
+  --line-strong: rgb(15 23 42 / 0.18);
+  --wash: rgb(15 23 42 / 0.045);
+  --text: #09090b;
+  --muted: #52525b;
+  --accent: #4059d6;
+  --on-accent: #ffffff;
+
+  --present: #047857;
+  --present-fill: #047857;
+  --late: #b45309;
+  --late-fill: #b45309;
+  --absent: #b91c1c;
+  --absent-fill: #b91c1c;
+  --on-status: #ffffff;
+
+  --edge: 0 0 #0000;
+  --shadow-card: 0 2px 8px -2px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.03);
+  --shadow-float: 0 20px 48px -16px rgb(15 23 42 / 0.25), 0 2px 6px rgb(15 23 42 / 0.06);
+  --glow: rgb(64 89 214 / 0.07);
+  --rim-1: rgb(64 89 214 / 0.55);
+  --rim-2: rgb(100 116 139 / 0.2);
+}
+
+/* --tone is the ink and --tone-fill the solid of whatever status an element shows. */
+[data-status="present"], [data-value="present"], [data-tone="done"] { --tone: var(--present); --tone-fill: var(--present-fill); }
+[data-status="late"], [data-value="late"], [data-tone="late"] { --tone: var(--late); --tone-fill: var(--late-fill); }
+[data-status="absent"], [data-value="absent"], [data-tone="absent"], [data-tone="error"] { --tone: var(--absent); --tone-fill: var(--absent-fill); }

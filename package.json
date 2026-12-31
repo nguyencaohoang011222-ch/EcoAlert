@@ -1,0 +1,24 @@
+{
+  "name": "ecoalert",
+  "version": "2.0.0",
+  "description": "School attendance with instant parent alerts and two-way messaging",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@supabase/supabase-js": "^2.121.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "vite": "^8.4.6"
+  }
+}
